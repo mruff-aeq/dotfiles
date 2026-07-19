@@ -31,29 +31,35 @@ giving them separate workspaces. Group 1 spans workspaces 1 and 4 for that reaso
 
 ## Keys
 
-`alt` is Option (⌥).
+Three bindings, nothing else. `alt` is how AeroSpace spells the Option (⌥) key.
 
-| Key             | Action                                            |
-| --------------- | ------------------------------------------------- |
-| `alt-1..0`      | switch workspace                                  |
-| `alt-shift-1..0`| move focused window to workspace                  |
-| `alt-cmd-1/2/3` | open + gather a whole app group, minimize the rest |
-| `alt-enter`     | focus or launch Ghostty                           |
-| `alt-b/f/c`     | focus or launch Brave / Firefox / Chrome          |
-| `alt-shift-space` | toggle floating ↔ tiling                        |
+| Key        | Action                        |
+| ---------- | ----------------------------- |
+| `Option+1` | Brave (external) + Ghostty (built-in) |
+| `Option+2` | Firefox (external)            |
+| `Option+3` | Chrome (external)             |
+
+Each one minimizes everything first, then brings its group up. No keys for moving
+windows between workspaces or toggling float — use `aerospace move-node-to-workspace N`
+and `aerospace layout floating tiling` from a terminal if you need them.
 
 ## Scripts
 
-**`focus-or-open.sh <bundle-id> <app-name>`** — focuses the app's existing window
-(switching workspace automatically), or launches it if there is none. Pressing the
-same key twice returns to the app instead of spawning duplicates.
-
 **`open-workspace.sh <group>`** — the group launcher:
 
-1. Minimizes every window, unconditionally.
+1. Minimizes every window of every app, unconditionally, via System Events.
 2. Launches any group app that isn't already open.
 3. Polls until each app is back, then moves it to its assigned workspace and
    re-floats it.
+
+Step 1 deliberately does **not** use `aerospace macos-native-minimize`. AeroSpace
+sometimes stops tracking a window — notably after a minimize/restore round trip —
+and `list-windows --all` then omits it, leaving a window visible on screen that
+never gets minimized. Asking macOS directly catches those.
+
+**`focus-or-open.sh <bundle-id> <app-name>`** — focuses the app's existing window
+(switching workspace automatically), or launches it if there is none. Not bound to
+any key; kept for use from a terminal or if you want per-app bindings back.
 
 Step 3 is not optional. Un-minimizing a window fires neither `on-window-detected`
 nor the floating rule, so restored windows come back **tiled** and on **whatever
