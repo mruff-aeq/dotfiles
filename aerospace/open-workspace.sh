@@ -10,14 +10,26 @@ set -eu
 
 group="$1"
 
-# Step 1, unconditionally: minimize every window on every workspace. A minimized
-# window drops out of `list-windows`, so the launch loop below treats this
-# group's apps as absent and restores them with `open -a`.
-aerospace list-windows --all --format '%{window-id}' \
-  | while read -r id; do
-      [ -n "$id" ] || continue
-      aerospace macos-native-minimize --window-id "$id" || true
-    done
+# Step 1, unconditionally: minimize every window of every app, on every monitor.
+#
+# This goes through System Events rather than `aerospace macos-native-minimize`
+# on purpose. AeroSpace sometimes stops tracking a window -- notably after a
+# minimize/restore round trip -- and `list-windows --all` then omits it, so a
+# window sitting in plain sight never gets minimized. System Events asks macOS
+# itself, so it catches windows AeroSpace has lost.
+osascript <<'APPLESCRIPT' >/dev/null 2>&1 || true
+tell application "System Events"
+  repeat with p in (every process whose visible is true and background only is false)
+    try
+      repeat with w in (every window of p)
+        try
+          set value of attribute "AXMinimized" of w to true
+        end try
+      end repeat
+    end try
+  end repeat
+end tell
+APPLESCRIPT
 
 case "$group" in
   1) focus_ws=1
