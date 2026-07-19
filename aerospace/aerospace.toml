@@ -1,0 +1,70 @@
+config-version = 2
+start-at-login = true
+
+# A workspace lives on exactly one monitor, so the workspace picks the screen.
+# Each value falls back left-to-right when the external display is unplugged.
+[workspace-to-monitor-force-assignment]
+1 = ['V156F1', 'built-in']   # Brave     -> external
+2 = ['V156F1', 'built-in']   # Firefox   -> external
+3 = ['V156F1', 'built-in']   # Chrome    -> external
+4 = 'built-in'               # Ghostty   -> laptop screen
+
+# 10 workspaces exist implicitly; alt-1..alt-0 switches, alt-shift-1..0 moves window
+[mode.main.binding]
+alt-1 = 'workspace 1'
+alt-2 = 'workspace 2'
+alt-3 = 'workspace 3'
+alt-4 = 'workspace 4'
+alt-5 = 'workspace 5'
+alt-6 = 'workspace 6'
+alt-7 = 'workspace 7'
+alt-8 = 'workspace 8'
+alt-9 = 'workspace 9'
+alt-0 = 'workspace 10'
+
+alt-shift-1 = 'move-node-to-workspace 1'
+alt-shift-2 = 'move-node-to-workspace 2'
+alt-shift-3 = 'move-node-to-workspace 3'
+alt-shift-4 = 'move-node-to-workspace 4'
+alt-shift-5 = 'move-node-to-workspace 5'
+alt-shift-6 = 'move-node-to-workspace 6'
+alt-shift-7 = 'move-node-to-workspace 7'
+alt-shift-8 = 'move-node-to-workspace 8'
+alt-shift-9 = 'move-node-to-workspace 9'
+alt-shift-0 = 'move-node-to-workspace 10'
+
+# toggle current window float <-> tile
+alt-shift-space = 'layout floating tiling'
+
+# open + gather every app belonging to a workspace, then switch to it
+alt-cmd-1 = 'exec-and-forget $HOME/.config/aerospace/open-workspace.sh 1'
+alt-cmd-2 = 'exec-and-forget $HOME/.config/aerospace/open-workspace.sh 2'
+alt-cmd-3 = 'exec-and-forget $HOME/.config/aerospace/open-workspace.sh 3'
+
+# focus app if open, else launch it (script lives in ~/.config/aerospace/)
+alt-enter = 'exec-and-forget $HOME/.config/aerospace/focus-or-open.sh com.mitchellh.ghostty Ghostty'
+alt-b = 'exec-and-forget $HOME/.config/aerospace/focus-or-open.sh com.brave.Browser "Brave Browser"'
+alt-f = 'exec-and-forget $HOME/.config/aerospace/focus-or-open.sh org.mozilla.firefox Firefox'
+alt-c = 'exec-and-forget $HOME/.config/aerospace/focus-or-open.sh com.google.Chrome "Google Chrome"'
+
+# ---- app -> workspace assignment (also forces floating) ----
+[[on-window-detected]]
+if.app-id = 'com.brave.Browser'
+run = ['layout floating', 'move-node-to-workspace 1']
+
+[[on-window-detected]]
+if.app-id = 'com.mitchellh.ghostty'
+run = ['layout floating', 'move-node-to-workspace 4']
+
+[[on-window-detected]]
+if.app-id = 'org.mozilla.firefox'
+run = ['layout floating', 'move-node-to-workspace 2']
+
+[[on-window-detected]]
+if.app-id = 'com.google.Chrome'
+run = ['layout floating', 'move-node-to-workspace 3']
+
+# ---- everything else: float by default ----
+[[on-window-detected]]
+if = 'true'
+run = 'layout floating'
